@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Клининг</title>
+<style>
+:root{--main:#1d4257;--accent:#3fb0e3;--paper:#f4f8fa;--grey:#5d6f7a;--line:#1d425720}
+*{box-sizing:border-box;margin:0;padding:0}
+[hidden]{display:none!important}
+body{background:var(--paper);color:var(--main);font:17px/1.5 system-ui,-apple-system,sans-serif;padding-bottom:130px}
+button,input,textarea,a.btn{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.wrap{width:min(720px,100% - 32px);margin-inline:auto}
+header{background:var(--main);color:#fff;padding:24px 0 32px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.brand{display:flex;align-items:center;gap:12px}
+.brand img{width:64px;height:64px}
+.brand b{font-size:34px;letter-spacing:-.03em}
+.call{color:#fff;text-decoration:none;border:2px solid var(--accent);border-radius:99px;padding:9px 18px;font-weight:600;white-space:nowrap}
+h1{font-size:clamp(28px,7vw,44px);line-height:1.12;letter-spacing:-.02em;margin:26px 0 8px}
+header p{color:#cfe6f2}
+h2{font-size:24px;margin:28px 0 14px}
+.card{background:#fff;border:2px solid var(--line);border-radius:18px;margin-bottom:10px;transition:border-color .2s}
+.card.on{border-color:var(--accent)}
+.pick{width:100%;display:flex;gap:14px;align-items:center;justify-content:space-between;background:none;border:0;padding:18px;text-align:left}
+.mark{flex:none;width:26px;height:26px;border:2px solid var(--main);border-radius:8px;display:grid;place-items:center}
+.on .mark{background:var(--accent);border-color:var(--accent);color:#fff}
+.title{flex:1;font-weight:600}
+.cost{font-weight:800;font-size:20px;white-space:nowrap}
+.more{display:grid;grid-template-rows:0fr;transition:grid-template-rows .25s}
+.on .more{grid-template-rows:1fr}
+.more>div{overflow:hidden;visibility:hidden}
+.on .more>div{visibility:visible}
+.more label{display:block;padding:0 18px 18px}
+input,textarea{width:100%;background:#fff;border:2px solid var(--line);border-radius:12px;padding:13px;margin-top:6px}
+.field{display:block;margin-bottom:12px}
+.error{display:block;color:#a3322b;font-size:15px}
+.bar{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);padding:12px 0}
+.bar .wrap{display:flex;gap:14px;align-items:center;justify-content:space-between}
+.bar b{font-size:24px;display:block}
+.bar small{color:var(--grey);font-size:12px;line-height:1.3;display:block}
+.btn{display:block;text-align:center;text-decoration:none;border:2px solid var(--main);border-radius:99px;padding:14px 22px;background:var(--main);color:#fff!important;font-weight:700;white-space:nowrap}
+.btn:disabled{opacity:.35;cursor:default}
+.btn.light{background:#fff;color:var(--main)!important}
+.btn.wide{width:100%;margin-top:10px}
+.back{background:none;border:0;padding:8px 0;margin-top:16px;font-weight:600}
+pre{white-space:pre-wrap;font:inherit;background:#fff;border-radius:18px;padding:20px;border:2px solid var(--line)}
+footer{color:var(--grey);font-size:14px;margin-top:32px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+
+<header><div class="wrap">
+  <div class="top">
+    <div class="brand"><img id="logo" alt="" hidden><b id="name"></b></div>
+    <a class="call" id="call">Позвонить</a>
+  </div>
+  <h1>Уборка любого объёма</h1>
+  <p id="note"></p>
+  <p id="place"></p>
+</div></header>
+
+<main class="wrap">
+  <section id="view-main">
+    <h2>Выберите услуги</h2>
+    <div id="services"></div>
+    <footer>Демонстрация, не официальный сайт.</footer>
+  </section>
+
+  <section id="view-form" hidden>
+    <button class="back" data-go="main">← Назад к услугам</button>
+    <h2>Ваша заявка</h2>
+    <pre id="summary"></pre>
+    <form id="form" novalidate style="margin-top:16px">
+      <label class="field">Имя<input name="client" autocomplete="given-name" maxlength="40"><span class="error"></span></label>
+      <label class="field">Телефон<input name="phone" type="tel" autocomplete="tel" placeholder="+7 912 345-67-89"><span class="error"></span></label>
+      <label class="field">Адрес<input name="address" autocomplete="street-address" maxlength="120"><span class="error"></span></label>
+      <label class="field">Желаемая дата<input name="date" type="date"><span class="error"></span></label>
+      <label class="field">Комментарий (необязательно)<textarea name="comment" rows="3" maxlength="300"></textarea></label>
+      <button class="btn wide">Дальше</button>
+    </form>
+  </section>
+
+  <section id="view-send" hidden>
+    <button class="back" data-go="form">← Исправить</button>
+    <h2>Осталось отправить</h2>
+    <pre id="text"></pre>
+    <a class="btn wide" id="telegram" target="_blank" rel="noopener">Отправить в Telegram</a>
+    <p style="text-align:center;margin-top:6px">В Telegram нажмите «Отправить».</p>
+    <button class="btn light wide" id="copy">Скопировать заявку</button>
+    <a class="btn light wide" id="call2">Позвонить</a>
+  </section>
+</main>
+
+<div class="bar" id="bar"><div class="wrap">
+  <div><b id="total">0 ₽</b><small>Предварительная цена. Точную назовём после уточнения</small></div>
+  <button class="btn" id="next" disabled>Оформить заявку</button>
+</div></div>
+
+<script src="calc.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+const chosen = new Map();  // id услуги -> площадь или описание задачи
+let config, order = "";
+
+function make(tag, text, cls) {
+  const node = document.createElement(tag);
+  if (text !== undefined) node.textContent = text;
+  if (cls) node.className = cls;
+  return node;
+}
+
+function show(view) {
+  ["main", "form", "send"].forEach(v => $("view-" + v).hidden = v !== view);
+  $("bar").hidden = view !== "main";
+  scrollTo(0, 0);
+}
+
+function lines() {
+  let total = 0, exact = true;
+  const rows = config.services.filter(s => chosen.has(s.id)).map(s => {
+    const value = chosen.get(s.id).trim(), p = price(s, value);
+    total += p.sum; exact = exact && p.exact;
+    const detail = !s.rate ? (value ? `: ${value}` : "") : validArea(value) ? `, ${value} м²` : ", площадь не указана";
+    return `• ${s.name}${detail}: ${p.exact ? "" : "от "}${rub(p.sum)}`;
+  });
+  return {rows, total: (exact ? "" : "от ") + rub(total)};
+}
+
+function refresh() {
+  $("total").textContent = chosen.size ? lines().total : "0 ₽";
+  $("next").disabled = !chosen.size;
+}
+
+function card(s) {
+  const box = make("div", undefined, "card");
+  const head = make("button", undefined, "pick");
+  head.type = "button"; head.setAttribute("aria-pressed", "false");
+  const mark = make("span", "", "mark");
+  const cost = make("span", "от " + rub(s.min), "cost");
+  head.append(mark, make("span", s.name, "title"), cost);
+
+  const more = make("div", undefined, "more"), inner = make("div");
+  const label = make("label", s.rate ? "Площадь, м²" : "Что нужно убрать");
+  const input = make("input");
+  input.maxLength = s.rate ? 6 : 200;
+  if (s.rate) input.inputMode = "numeric";
+  const update = () => {
+    const p = price(s, input.value.trim());
+    cost.textContent = chosen.has(s.id) && p.exact ? "≈ " + rub(p.sum) : "от " + rub(s.min);
+  };
+  input.oninput = () => { chosen.set(s.id, input.value); update(); refresh(); };
+  label.append(input); inner.append(label); more.append(inner);
+
+  head.onclick = () => {
+    const on = !chosen.has(s.id);
+    on ? chosen.set(s.id, input.value) : chosen.delete(s.id);
+    box.classList.toggle("on", on); mark.textContent = on ? "✓" : "";
+    head.setAttribute("aria-pressed", on);
+    update(); refresh();
+  };
+  box.append(head, more);
+  return box;
+}
+
+const phoneOk = v => /^[78]\d{10}$/.test(v.replace(/[\s()+-]/g, ""));
+const today = () => new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+
+$("form").onsubmit = e => {
+  e.preventDefault();
+  const f = e.target.elements;
+  const v = Object.fromEntries(["client", "phone", "address", "date", "comment"].map(k => [k, f[k].value.trim()]));
+  const errors = {
+    client: /^[A-Za-zА-Яа-яЁё]{2,}([ -][A-Za-zА-Яа-яЁё]+)*$/.test(v.client) ? "" : "Напишите имя: минимум 2 буквы",
+    phone: phoneOk(v.phone) ? "" : "Нужно 11 цифр, первая 7 или 8",
+    address: v.address.length >= 5 ? "" : "Напишите адрес",
+    date: v.date && v.date >= today() ? "" : "Выберите сегодняшнюю или будущую дату",
+  };
+  for (const [key, text] of Object.entries(errors)) f[key].parentElement.querySelector(".error").textContent = text;
+  if (Object.values(errors).some(Boolean)) return;
+
+  const {rows, total} = lines();
+  order = ["Заявка на уборку", "Услуги:", ...rows, `Итого (предварительно): ${total}`,
+    `Имя: ${v.client}`, `Телефон: ${v.phone}`, `Адрес: ${v.address}`,
+    `Дата: ${v.date.split("-").reverse().join(".")}`, `Комментарий: ${v.comment || "—"}`].join("\n");
+  $("text").textContent = order;
+  $("telegram").href = `https://t.me/${config.telegram}?text=${encodeURIComponent(order)}`;
+  $("copy").textContent = "Скопировать заявку";
+  show("send");
+};
+
+$("next").onclick = () => {
+  const {rows, total} = lines();
+  $("summary").textContent = rows.join("\n") + `\nИтого (предварительно): ${total}`;
+  show("form");
+};
+$("copy").onclick = async () => {
+  try { await navigator.clipboard.writeText(order); $("copy").textContent = "Скопировано ✓"; }
+  catch { $("copy").textContent = "Выделите текст выше и скопируйте"; }
+};
+document.querySelectorAll("[data-go]").forEach(b => b.onclick = () => show(b.dataset.go));
+
+(async () => {
+  config = await (await fetch("config.json")).json();
+  document.title = config.name + " — уборка";
+  document.documentElement.style.setProperty("--main", config.colors.main);
+  document.documentElement.style.setProperty("--accent", config.colors.accent);
+  $("name").textContent = config.name;
+  if (config.logo) { $("logo").src = config.logo; $("logo").hidden = false; }
+  $("note").textContent = config.note;
+  $("place").textContent = `${config.city}, ${config.hours}`;
+  $("call").href = $("call2").href = "tel:" + config.phone;
+  $("form").elements.date.min = today();
+  $("services").append(...config.services.map(card));
+})();
+</script>
+</body>
+</html>
